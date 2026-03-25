@@ -315,6 +315,9 @@ pub trait AbstractInputItem<I>: nom::AsChar + std::cmp::PartialEq<I> + From<u8> 
     fn is_alphabetic(c: I) -> bool;
     fn is_alphanumeric(c: I) -> bool;
     fn is_token(c: I) -> bool;
+    /// RFC 3261 §25.1: paramchar allows param-unreserved characters in addition to token chars.
+    /// param-unreserved = "[" / "]" / "/" / ":" / "&" / "+" / "$"
+    fn is_param_value(c: I) -> bool;
 }
 
 impl<'a> AbstractInput<'a, char> for &'a str {
@@ -334,6 +337,10 @@ impl AbstractInputItem<char> for char {
 
     fn is_token(c: char) -> bool {
         Self::is_alphanumeric(c) || "-.!%*_+`'~".contains(c)
+    }
+
+    fn is_param_value(c: char) -> bool {
+        Self::is_token(c) || "[]/:&+$".contains(c)
     }
 }
 
@@ -355,6 +362,10 @@ impl AbstractInputItem<u8> for u8 {
         use nom::character::is_alphanumeric;
 
         is_alphanumeric(c) || "-.!%*_+`'~".contains(char::from(c))
+    }
+
+    fn is_param_value(c: u8) -> bool {
+        Self::is_token(c) || b"[]/:&+$".contains(&c)
     }
 }
 

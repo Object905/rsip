@@ -169,7 +169,7 @@ pub mod tokenizer {
             let (rem, (_, name, value)) = tuple((
                 tag(";"),
                 take_while(I::is_token), //rfc3261 includes other chars as well, needs fixing..
-                opt(map(tuple((tag("="), take_while(I::is_token))), |t| t.1)),
+                opt(map(tuple((tag("="), take_while(I::is_param_value))), |t| t.1)),
             ))(part)
             .map_err(|_: GenericNomError<'a, T>| {
                 TokenizerError::from(("uri param", part)).into()
